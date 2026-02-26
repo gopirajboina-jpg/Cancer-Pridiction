@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Explainable AI in Healthcare</title>
+
+<style>
+/* ===== Page Background ===== */
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    text-align: center;
+    padding: 20px;
+    min-height: 100vh;
+    margin: 0;
+    color: #333;
+}
+
+/* ===== Title ===== */
+h2 {
+    color: white;
+    margin-bottom: 25px;
+    letter-spacing: 1px;
+}
+
+/* ===== Glass Card ===== */
+.container {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 30px;
+    width: 420px;
+    margin: auto;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    transition: transform 0.3s ease;
+}
+
+.container:hover {
+    transform: translateY(-5px);
+}
+
+/* ===== Floating Input Group ===== */
+.input-group {
+    position: relative;
+    width: 95%;
+    margin: 18px auto;
+}
+
+/* ===== Inputs ===== */
+.input-group input,
+.input-group select {
+    width: 100%;
+    padding: 14px 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    background: white;
+    outline: none;
+    transition: 0.3s;
+}
+
+/* ===== Label ===== */
+.input-group label {
+    position: absolute;
+    left: 12px;
+    top: 14px;
+    background: white;
+    padding: 0 5px;
+    color: #777;
+    font-size: 14px;
+    pointer-events: none;
+    transition: 0.3s;
+}
+
+/* ===== Floating Effect ===== */
+.input-group input:focus + label,
+.input-group input:valid + label,
+.input-group select:focus + label,
+.input-group select:valid + label {
+    top: -8px;
+    font-size: 12px;
+    color: #667eea;
+}
+
+/* ===== Button ===== */
+button {
+    padding: 12px 25px;
+    background: linear-gradient(135deg, #007bff, #00c6ff);
+    color: white;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+}
+
+button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 5px 15px rgba(0,123,255,0.4);
+}
+
+/* ===== Result ===== */
+.result {
+    margin-top: 20px;
+    font-size: 22px;
+    font-weight: bold;
+    padding: 12px;
+    border-radius: 8px;
+    background: #f1f5ff;
+    transition: all 0.3s ease;
+}
+
+/* ===== BLINK ANIMATION ===== */
+@keyframes blinkText {
+    0% { opacity: 1; }
+    50% { opacity: 0.2; }
+    100% { opacity: 1; }
+}
+
+.blink {
+    animation: blinkText 1s infinite;
+}
+
+/* ===== Explanation ===== */
+.explanation {
+    text-align: left;
+    margin-top: 15px;
+    background: #f9fafc;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Explainable AI - Cancer Prediction</h2>
+
+<div class="container">
+
+    <!-- Tumor Size -->
+    <div class="input-group">
+        <input type="number" id="tumor" placeholder=" " required>
+        <label>Tumor Size (cm)</label>
+    </div>
+
+    <!-- Cell Structure -->
+    <div class="input-group">
+        <select id="cell" required>
+            <option value="" disabled selected hidden></option>
+            <option value="regular">Regular Cell Structure</option>
+            <option value="irregular">Irregular Cell Structure</option>
+        </select>
+        <label>Cell Structure</label>
+    </div>
+
+    <!-- Family History -->
+    <div class="input-group">
+        <select id="history" required>
+            <option value="" disabled selected hidden></option>
+            <option value="no">No Family History</option>
+            <option value="yes">Family History Present</option>
+        </select>
+        <label>Family History</label>
+    </div>
+
+    <button onclick="predict()">Predict</button>
+
+    <div class="result" id="result"></div>
+    <div class="explanation" id="explanation"></div>
+
+</div>
+
+<script>
+function predict() {
+    let tumor = parseFloat(document.getElementById("tumor").value) || 0;
+    let cell = document.getElementById("cell").value;
+    let history = document.getElementById("history").value;
+
+    let probability = 0;
+
+    // ===== Rule-based contributions =====
+    if (tumor > 3) probability += 0.45;
+    if (cell === "irregular") probability += 0.32;
+    if (history === "yes") probability += 0.15;
+
+    probability = Math.min(probability, 0.92);
+    let percent = (probability * 100).toFixed(0);
+
+    let resultBox = document.getElementById("result");
+
+    // ✅ blinking text
+    resultBox.classList.add("blink");
+
+    resultBox.innerHTML = "Cancer Probability: " + percent + "%";
+
+    // ✅ Risk color
+    if (probability >= 0.6) resultBox.style.color = "red";
+    else if (probability >= 0.3) resultBox.style.color = "orange";
+    else resultBox.style.color = "green";
+
+    // ===== Explanation =====
+    document.getElementById("explanation").innerHTML =
+        "<h4>Explanation:</h4>" +
+        "Tumor Contribution: " + (tumor > 3 ? "+45%" : "0%") + "<br>" +
+        "Cell Structure Contribution: " + (cell === "irregular" ? "+32%" : "0%") + "<br>" +
+        "Family History Contribution: " + (history === "yes" ? "+15%" : "0%");
+}
+</script>
+
+</body>
+</html>
